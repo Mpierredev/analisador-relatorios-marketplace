@@ -46,7 +46,7 @@ def test_operational_limits_and_extensions() -> None:
     assert MAX_FILE_SIZE_MB == 25
     assert MAX_FILE_SIZE_BYTES == MAX_FILE_SIZE_MB * BYTES_PER_MEGABYTE
     assert MAX_ROWS == 200_000
-    assert set(SUPPORTED_EXTENSIONS) == {".csv", ".xlsx"}
+    assert set(SUPPORTED_EXTENSIONS) == {".csv", ".tsv", ".txt", ".xlsx"}
     assert list(SUPPORTED_SEPARATORS) == [",", ";", "\t"]
     assert ENCODING_SAMPLE_BYTES == 65_536
     assert HEADER_SCAN_MAX_ROWS == 30

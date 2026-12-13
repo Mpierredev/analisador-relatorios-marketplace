@@ -163,10 +163,32 @@ def test_read_report_rejects_unsupported_empty_and_corrupted_files(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     with pytest.raises(UnsupportedFileError, match="não suportado"):
-        read_report(b"a,b\n1,2\n", "relatorio.txt")
+        read_report(b"%PDF-1.4", "relatorio.pdf")
 
     with pytest.raises(UnsupportedFileError, match="não suportado"):
         read_report(b"a,b\n1,2\n", "sem_extensao")
+
+    tsv_payload = (
+        b"amazon-order-id\tpurchase-date\tproduct-name\tquantity\titem-price\n"
+        b"701-1\t2025-03-01T10:00:00-03:00\tItem\t1\t50.00\n"
+    )
+    txt_meta = read_report_with_metadata(tsv_payload, "pedidos.txt")
+    assert txt_meta.extension == ".txt"
+    assert txt_meta.separator == "\t"
+    assert len(txt_meta.dataframe) == 1
+
+    tsv_meta = read_report_with_metadata(tsv_payload, "pedidos.tsv")
+    assert tsv_meta.extension == ".tsv"
+    assert tsv_meta.separator == "\t"
+
+    quoted_tsv = (
+        b"amazon-order-id\tpurchase-date\tproduct-name\tquantity\titem-price\n"
+        b'701-1\t2025-03-01T17:25:00Z\t"Pro" Monitor 24" Full HD\t1\t999.00\n'
+        b"701-2\t2025-03-02T17:25:00Z\tMouse 12000 DPI\t1\t99.00\n"
+    )
+    quoted_meta = read_report_with_metadata(quoted_tsv, "AllOrders.txt")
+    assert len(quoted_meta.dataframe) == 2
+    assert quoted_meta.dataframe["product-name"].iloc[0] == '"Pro" Monitor 24" Full HD'
 
     with pytest.raises(HeaderNotFoundError, match="está vazio"):
         read_report(b"", "vazio.csv")

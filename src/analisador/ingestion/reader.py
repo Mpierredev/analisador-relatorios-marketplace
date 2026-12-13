@@ -7,6 +7,7 @@ import io
 import logging
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import pandas as pd
 
@@ -73,7 +74,9 @@ def _validate_inputs(
     if extension not in SUPPORTED_EXTENSIONS:
         raise UnsupportedFileError(
             "Formato de arquivo não suportado.",
-            suggestion="Envie um arquivo válido com extensão .csv ou .xlsx.",
+            suggestion=(
+                "Envie um arquivo válido com extensão .csv, .tsv, .txt ou .xlsx."
+            ),
         )
     if len(content) > max_file_size_bytes:
         limit_label = _format_size_limit(max_file_size_bytes)
@@ -101,12 +104,24 @@ def _sample_csv_rows(text: str, separator: str) -> list[list[str]]:
     return rows
 
 
+def _resolve_quoting(text: str, separator: str, header_row_index: int) -> Literal[0, 3]:
+    if separator != "\t":
+        return 0
+    lines = text.splitlines()
+    if header_row_index < len(lines) and lines[header_row_index].lstrip().startswith(
+        '"'
+    ):
+        return 0
+    return 3
+
+
 def _parse_csv_dataframe(
     text: str,
     separator: str,
     header_row_index: int,
     max_rows: int,
 ) -> pd.DataFrame:
+    quoting = _resolve_quoting(text, separator, header_row_index)
     try:
         dataframe = pd.read_csv(
             io.StringIO(text),
@@ -115,6 +130,7 @@ def _parse_csv_dataframe(
             skiprows=header_row_index,
             dtype=str,
             keep_default_na=False,
+            quoting=quoting,
             nrows=max_rows + 1,
         )
     except pd.errors.EmptyDataError as exc:
@@ -131,7 +147,11 @@ def _parse_csv_dataframe(
     return dataframe
 
 
-def _read_csv(content: bytes, max_rows: int) -> IngestionResult:
+def _read_delimited_text(
+    content: bytes,
+    extension: str,
+    max_rows: int,
+) -> IngestionResult:
     text, encoding = decode_text(content)
     separator = detect_separator(text)
     sample_rows = _sample_csv_rows(text, separator)
@@ -139,7 +159,7 @@ def _read_csv(content: bytes, max_rows: int) -> IngestionResult:
     dataframe = _parse_csv_dataframe(text, separator, header_row_index, max_rows)
     return IngestionResult(
         dataframe=dataframe,
-        extension=".csv",
+        extension=extension,
         header_row_index=header_row_index,
         encoding=encoding,
         separator=separator,
@@ -184,12 +204,12 @@ def read_report_with_metadata(
     max_rows: int = MAX_ROWS,
     sheet_name: str | None = None,
 ) -> IngestionResult:
-    """Read raw CSV or XLSX bytes into a string DataFrame with metadata."""
+    """Read raw CSV, TSV, TXT, or XLSX bytes into a string DataFrame with metadata."""
     extension = _validate_inputs(content, filename, max_file_size_bytes, max_rows)
     result = (
-        _read_csv(content, max_rows)
-        if extension == ".csv"
-        else _read_xlsx(content, max_rows, sheet_name=sheet_name)
+        _read_xlsx(content, max_rows, sheet_name=sheet_name)
+        if extension == ".xlsx"
+        else _read_delimited_text(content, extension, max_rows)
     )
     logger.info(
         "Relatório lido em memória: extensao=%s bytes=%d linhas=%d colunas=%d "

@@ -7,7 +7,9 @@ BYTES_PER_MEGABYTE: Final[int] = 1024 * 1024
 MAX_FILE_SIZE_MB: Final[int] = 25
 MAX_FILE_SIZE_BYTES: Final[int] = MAX_FILE_SIZE_MB * BYTES_PER_MEGABYTE
 MAX_ROWS: Final[int] = 200_000
-SUPPORTED_EXTENSIONS: Final[frozenset[str]] = frozenset({".csv", ".xlsx"})
+SUPPORTED_EXTENSIONS: Final[frozenset[str]] = frozenset(
+    {".csv", ".tsv", ".txt", ".xlsx"}
+)
 SUPPORTED_SEPARATORS: Final[tuple[str, ...]] = (",", ";", "\t")
 ENCODING_SAMPLE_BYTES: Final[int] = 65_536
 HEADER_SCAN_MAX_ROWS: Final[int] = 30
