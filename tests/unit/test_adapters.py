@@ -2,9 +2,9 @@ import pytest
 
 import analisador.adapters as adapters
 from analisador.adapters import (
+    AMAZON_ADAPTER,
     MERCADO_LIVRE_ADAPTER,
     REGISTERED_ADAPTERS,
-    SHOPEE_ADAPTER,
     MarketplaceAdapter,
     get_adapter,
     has_adapter,
@@ -46,16 +46,16 @@ def test_normalize_header_and_status(raw_header: str, expected: str) -> None:
 def test_builtin_adapters_declare_metadata_and_compatibility_notes() -> None:
     assert list_adapters() == REGISTERED_ADAPTERS
     assert len(REGISTERED_ADAPTERS) == 2
-    assert has_adapter("shopee") is True
+    assert has_adapter("amazon") is True
     assert has_adapter(" MERCADO_LIVRE ") is True
     assert has_adapter("desconhecido") is False
-    assert get_adapter("SHOPEE") is SHOPEE_ADAPTER
+    assert get_adapter("AMAZON") is AMAZON_ADAPTER
     assert get_adapter("mercado_livre") is MERCADO_LIVRE_ADAPTER
 
     with pytest.raises(KeyError, match="Unknown marketplace adapter"):
-        get_adapter("amazon")
+        get_adapter("inexistente")
 
-    assert SHOPEE_ADAPTER.observed_at == "2026-11-22"
+    assert AMAZON_ADAPTER.observed_at == "2026-12-13"
     assert MERCADO_LIVRE_ADAPTER.observed_at == "2026-11-23"
 
     for adapter in REGISTERED_ADAPTERS:
@@ -148,4 +148,4 @@ def test_marketplace_adapter_rejects_invalid_definitions(
 
 def test_builtin_adapter_support_tiers() -> None:
     assert MERCADO_LIVRE_ADAPTER.support_tier is AdapterSupportTier.VERIFIED
-    assert SHOPEE_ADAPTER.support_tier is AdapterSupportTier.EXPERIMENTAL
+    assert AMAZON_ADAPTER.support_tier is AdapterSupportTier.VERIFIED

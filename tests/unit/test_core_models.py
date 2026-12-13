@@ -22,7 +22,7 @@ def test_core_package_reexports_match_all() -> None:
 def test_adapter_score_accepts_boundary_scores_and_rejects_invalid() -> None:
     low = AdapterScore(adapter_key=Marketplace.GENERIC, score=0.0)
     high = AdapterScore(
-        adapter_key=Marketplace.SHOPEE,
+        adapter_key=Marketplace.AMAZON,
         score=1.0,
         matched_required=(CanonicalField.ORDER_DATE,),
         matched_optional=(CanonicalField.SKU,),
@@ -35,7 +35,7 @@ def test_adapter_score_accepts_boundary_scores_and_rejects_invalid() -> None:
 
     for bad_score in (-0.01, 1.01, float("nan"), float("inf"), True):
         with pytest.raises(ValueError, match="score must be between"):
-            AdapterScore(adapter_key=Marketplace.SHOPEE, score=bad_score)
+            AdapterScore(adapter_key=Marketplace.AMAZON, score=bad_score)
 
 
 def test_validation_report_dashboard_gate_and_immutable_mapping() -> None:
@@ -44,7 +44,7 @@ def test_validation_report_dashboard_gate_and_immutable_mapping() -> None:
         CanonicalField.PRODUCT_NAME: "Produto",
     }
     recognized = ValidationReport(
-        selected_adapter=Marketplace.SHOPEE,
+        selected_adapter=Marketplace.AMAZON,
         status=ValidationStatus.RECOGNIZED,
         score=0.95,
         column_mapping=raw_mapping,
@@ -68,7 +68,7 @@ def test_validation_report_dashboard_gate_and_immutable_mapping() -> None:
     assert with_warnings.has_warnings is True
 
     unrecognized_no_missing = ValidationReport(
-        selected_adapter=Marketplace.SHOPEE,
+        selected_adapter=Marketplace.AMAZON,
         status=ValidationStatus.UNRECOGNIZED,
         score=0.20,
         suggested_adapter=Marketplace.MERCADO_LIVRE,
@@ -76,7 +76,7 @@ def test_validation_report_dashboard_gate_and_immutable_mapping() -> None:
     assert unrecognized_no_missing.can_generate_dashboard is False
 
     unrecognized_with_missing = ValidationReport(
-        selected_adapter=Marketplace.SHOPEE,
+        selected_adapter=Marketplace.AMAZON,
         status=ValidationStatus.UNRECOGNIZED,
         score=0.10,
         missing_required=(CanonicalField.ORDER_DATE,),
@@ -97,7 +97,7 @@ def test_validation_report_dashboard_gate_and_immutable_mapping() -> None:
         ),
         (
             {
-                "selected_adapter": Marketplace.SHOPEE,
+                "selected_adapter": Marketplace.AMAZON,
                 "status": ValidationStatus.UNRECOGNIZED,
                 "score": 0.2,
                 "suggested_adapter": "   ",
@@ -106,7 +106,7 @@ def test_validation_report_dashboard_gate_and_immutable_mapping() -> None:
         ),
         (
             {
-                "selected_adapter": Marketplace.SHOPEE,
+                "selected_adapter": Marketplace.AMAZON,
                 "status": ValidationStatus.RECOGNIZED,
                 "score": 1.2,
             },
@@ -114,7 +114,7 @@ def test_validation_report_dashboard_gate_and_immutable_mapping() -> None:
         ),
         (
             {
-                "selected_adapter": Marketplace.SHOPEE,
+                "selected_adapter": Marketplace.AMAZON,
                 "status": ValidationStatus.RECOGNIZED,
                 "score": 0.9,
                 "missing_required": (CanonicalField.ORDER_DATE,),
@@ -123,7 +123,7 @@ def test_validation_report_dashboard_gate_and_immutable_mapping() -> None:
         ),
         (
             {
-                "selected_adapter": Marketplace.SHOPEE,
+                "selected_adapter": Marketplace.AMAZON,
                 "status": ValidationStatus.RECOGNIZED_WITH_WARNINGS,
                 "score": 0.7,
                 "missing_required": (CanonicalField.QUANTITY,),

@@ -16,7 +16,7 @@ class OrderStatus(StrEnum):
 class Marketplace(StrEnum):
     """Built-in marketplace keys supported by the analyzer."""
 
-    SHOPEE = "shopee"
+    AMAZON = "amazon"
     MERCADO_LIVRE = "mercado_livre"
     GENERIC = "generico"
 

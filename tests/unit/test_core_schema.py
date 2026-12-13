@@ -35,7 +35,7 @@ def test_domain_enums_expose_expected_values() -> None:
         "outro",
     }
     assert {marketplace.value for marketplace in Marketplace} == {
-        "shopee",
+        "amazon",
         "mercado_livre",
         "generico",
     }
@@ -169,7 +169,7 @@ def test_canonical_record_minimal_and_full_creation() -> None:
         product_name="Fone Bluetooth",
         quantity=2,
         gross_revenue=Decimal("199.80"),
-        marketplace=Marketplace.SHOPEE,
+        marketplace=Marketplace.AMAZON,
     )
 
     assert minimal.order_id is None

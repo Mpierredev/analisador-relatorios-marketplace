@@ -4,13 +4,13 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Final
 
+from analisador.adapters.amazon import AMAZON_ADAPTER
 from analisador.adapters.base import MarketplaceAdapter
 from analisador.adapters.mercado_livre import MERCADO_LIVRE_ADAPTER
-from analisador.adapters.shopee import SHOPEE_ADAPTER
 
 REGISTERED_ADAPTERS: Final[tuple[MarketplaceAdapter, ...]] = (
-    SHOPEE_ADAPTER,
     MERCADO_LIVRE_ADAPTER,
+    AMAZON_ADAPTER,
 )
 
 _ADAPTERS_BY_KEY: Final[Mapping[str, MarketplaceAdapter]] = MappingProxyType(

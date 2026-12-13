@@ -1,5 +1,6 @@
 """Declarative marketplace adapters and header normalization utilities."""
 
+from analisador.adapters.amazon import AMAZON_ADAPTER
 from analisador.adapters.base import (
     MarketplaceAdapter,
     normalize_header,
@@ -12,12 +13,11 @@ from analisador.adapters.registry import (
     has_adapter,
     list_adapters,
 )
-from analisador.adapters.shopee import SHOPEE_ADAPTER
 
 __all__ = [
+    "AMAZON_ADAPTER",
     "MERCADO_LIVRE_ADAPTER",
     "REGISTERED_ADAPTERS",
-    "SHOPEE_ADAPTER",
     "MarketplaceAdapter",
     "get_adapter",
     "has_adapter",

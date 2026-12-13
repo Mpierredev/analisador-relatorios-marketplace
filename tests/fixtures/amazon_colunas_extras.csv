@@ -1,0 +1,2 @@
+amazon-order-id,purchase-date,order-status,product-name,sku,quantity,item-price,asin,sales-channel,cpf
+701-8888888-8888888,2025-03-08T12:00:00-03:00,Shipped,Mousepad Speed,AMZ-PAD-08,2,99.80,B0TEST0008,Amazon.com.br,000.111.222-33

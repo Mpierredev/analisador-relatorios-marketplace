@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 import analisador.validation as validation
-from analisador.adapters import MERCADO_LIVRE_ADAPTER, SHOPEE_ADAPTER
+from analisador.adapters import AMAZON_ADAPTER, MERCADO_LIVRE_ADAPTER
 from analisador.core.enums import CanonicalField, Marketplace, ValidationStatus
 from analisador.core.errors import MissingRequiredColumnsError, ReportError
 from analisador.ingestion import read_report
@@ -78,15 +78,18 @@ def test_validation_package_exposes_all_etapa4_symbols() -> None:
         assert hasattr(validation, symbol)
 
 
-def test_validate_report_approves_shopee_and_synthetic_ml_layout() -> None:
-    shopee_df = _load_fixture_df("shopee_pedidos_pt.csv")
-    shopee_report = validate_report(shopee_df, Marketplace.SHOPEE)
+def test_validate_report_approves_amazon_and_synthetic_ml_layout() -> None:
+    amazon_df = _load_fixture_df("amazon_pedidos_br.txt")
+    amazon_report = validate_report(amazon_df, Marketplace.AMAZON)
 
-    assert shopee_report.status is ValidationStatus.RECOGNIZED
-    assert shopee_report.can_generate_dashboard is True
-    assert shopee_report.missing_required == ()
-    assert shopee_report.warnings == ()
-    ensure_can_generate_dashboard(shopee_report)
+    assert amazon_report.status is ValidationStatus.RECOGNIZED
+    assert amazon_report.can_generate_dashboard is True
+    assert amazon_report.missing_required == ()
+    assert len(amazon_report.warnings) == 1
+    assert "receita líquida" in amazon_report.warnings[0].lower()
+    assert CanonicalField.SHIPPING_COST not in amazon_report.column_mapping
+    assert CanonicalField.FEES not in amazon_report.column_mapping
+    ensure_can_generate_dashboard(amazon_report)
 
     ml_df = read_report(_build_synthetic_ml_layout_xlsx(), "ml_sintetico.xlsx")
     ml_report = validate_report(ml_df, Marketplace.MERCADO_LIVRE)
@@ -100,64 +103,62 @@ def test_validate_report_approves_shopee_and_synthetic_ml_layout() -> None:
     assert ml_report.warnings == ()
 
 
-def test_validate_with_adapter_warnings_and_unit_price_fallback() -> None:
-    altered_df = _load_fixture_df("shopee_nomes_alterados.csv")
-    altered_report = validate_with_adapter(altered_df, SHOPEE_ADAPTER)
+def test_validate_with_adapter_warnings_and_missing_net_revenue_warning() -> None:
+    altered_df = _load_fixture_df("amazon_nomes_alterados.csv")
+    altered_report = validate_with_adapter(altered_df, AMAZON_ADAPTER)
 
     assert altered_report.status is ValidationStatus.RECOGNIZED_WITH_WARNINGS
     assert altered_report.can_generate_dashboard is True
     assert altered_report.has_warnings is True
     assert any("similaridade" in w.lower() for w in altered_report.warnings)
 
-    unit_only_df = pd.DataFrame(
+    minimal_df = pd.DataFrame(
         {
-            "ID do pedido": ["PED-1"],
-            "Status do pedido": ["Concluído"],
-            "Data de criação do pedido": ["2026-10-15"],
-            "Nome do Produto": ["Mouse Sem Fio"],
-            "Quantidade": ["2"],
-            "Preço original": ["89,90"],
-            "Taxa de comissão": ["10,00"],
+            "amazon-order-id": ["701-1"],
+            "order-status": ["Shipped"],
+            "purchase-date": ["2026-10-15T10:00:00-03:00"],
+            "product-name": ["Mouse Sem Fio"],
+            "quantity": ["2"],
+            "item-price": ["179.80"],
         }
     )
-    unit_report = validate_with_adapter(unit_only_df, SHOPEE_ADAPTER)
-    assert unit_report.status is ValidationStatus.RECOGNIZED_WITH_WARNINGS
-    assert unit_report.can_generate_dashboard is True
-    assert unit_report.missing_required == ()
-    assert CanonicalField.UNIT_PRICE in unit_report.found_required
-    assert any("quantidade x preço unitário" in w for w in unit_report.warnings)
+    minimal_report = validate_with_adapter(minimal_df, AMAZON_ADAPTER)
+    assert minimal_report.status is ValidationStatus.RECOGNIZED_WITH_WARNINGS
+    assert minimal_report.can_generate_dashboard is True
+    assert minimal_report.missing_required == ()
+    assert any("receita líquida" in w.lower() for w in minimal_report.warnings)
 
 
 def test_validate_with_adapter_rejects_missing_wrong_empty_and_unknown() -> None:
-    missing_df = _load_fixture_df("shopee_colunas_faltando.csv")
-    missing_report = validate_report(missing_df, Marketplace.SHOPEE)
+    missing_df = _load_fixture_df("amazon_colunas_faltando.csv")
+    missing_report = validate_report(missing_df, Marketplace.AMAZON)
     assert missing_report.status is ValidationStatus.UNRECOGNIZED
     assert missing_report.can_generate_dashboard is False
-    with pytest.raises(MissingRequiredColumnsError, match="quantity"):
+    with pytest.raises(MissingRequiredColumnsError, match="product_name"):
         ensure_can_generate_dashboard(missing_report)
 
     ml_df = _load_fixture_df("mercado_livre_vendas_pt.csv")
-    wrong_report = validate_report(ml_df, Marketplace.SHOPEE)
+    wrong_report = validate_report(ml_df, Marketplace.AMAZON)
     assert wrong_report.status is ValidationStatus.UNRECOGNIZED
     assert wrong_report.suggested_adapter == Marketplace.MERCADO_LIVRE
     assert any("Mercado Livre" in w for w in wrong_report.warnings)
 
     unknown_df = _load_fixture_df("outro_marketplace_desconhecido.csv")
-    unknown_report = validate_report(unknown_df, Marketplace.SHOPEE)
+    unknown_report = validate_report(unknown_df, Marketplace.AMAZON)
     assert unknown_report.status is ValidationStatus.UNRECOGNIZED
     assert unknown_report.suggested_adapter is None
 
     header_only_df = pd.DataFrame(
         columns=[
-            "ID do pedido",
-            "Status do pedido",
-            "Data de criação do pedido",
-            "Nome do Produto",
-            "Quantidade",
-            "Valor total do pedido",
+            "amazon-order-id",
+            "order-status",
+            "purchase-date",
+            "product-name",
+            "quantity",
+            "item-price",
         ]
     )
-    empty_report = validate_report(header_only_df, Marketplace.SHOPEE)
+    empty_report = validate_report(header_only_df, Marketplace.AMAZON)
     assert empty_report.status is ValidationStatus.UNRECOGNIZED
     assert empty_report.can_generate_dashboard is False
     with pytest.raises(ReportError, match="apenas cabeçalho"):
@@ -176,14 +177,14 @@ def test_validate_with_custom_adapter_not_in_candidates_and_invalid_format() -> 
     custom_report = validate_with_adapter(
         df,
         MERCADO_LIVRE_ADAPTER,
-        adapters=(SHOPEE_ADAPTER,),
+        adapters=(AMAZON_ADAPTER,),
     )
     assert custom_report.selected_adapter == Marketplace.MERCADO_LIVRE
     assert custom_report.status is ValidationStatus.RECOGNIZED_WITH_WARNINGS
     assert any("receita líquida" in w.lower() for w in custom_report.warnings)
 
     with pytest.raises(ValueError, match="Unknown report format"):
-        validate_report(df, "amazon")
+        validate_report(df, "inexistente")
 
 
 def test_validate_generic_mapping_covers_valid_warnings_and_error_cases() -> None:

@@ -129,24 +129,194 @@ def test_normalize_synthetic_mercado_livre_real_layout() -> None:
     assert result.quality_report.null_counts == {"shipping_cost": 1}
 
 
-def test_normalize_shopee_fixture_derives_net_revenue() -> None:
-    path = FIXTURES_DIR / "shopee_pedidos_pt.csv"
+def test_normalize_amazon_fixture_strips_pii_and_keeps_net_unavailable() -> None:
+    from analisador.core.enums import NetRevenueSource
+
+    path = FIXTURES_DIR / "amazon_pedidos_br.txt"
     raw_df = read_report(path.read_bytes(), path.name)
-    validation = validate_report(raw_df, Marketplace.SHOPEE)
+    validation = validate_report(raw_df, Marketplace.AMAZON)
     result = normalize_report(raw_df, validation)
     df = result.dataframe
 
-    assert len(df) == 2
+    assert len(df) == 3
+    assert "cpf" not in df.columns
+    assert "asin" not in df.columns
+    assert str(df["order_date"].dtype) == "datetime64[us, America/Sao_Paulo]"
     assert df["status"].tolist() == [
         OrderStatus.COMPLETED.value,
         OrderStatus.CANCELLED.value,
+        OrderStatus.IN_PROGRESS.value,
     ]
-    assert df["gross_revenue"].tolist() == [19_980, 3_490]
-    assert df["fees"].tolist() == [2_398, 419]
-    assert df["shipping_cost"].tolist() == [1_450, 0]
-    assert df["net_revenue"].tolist() == [16_132, 3_071]
+    assert df["gross_revenue"].tolist() == [30_000, 9_950, 15_000]
+    assert df["fees"].isna().all()
+    assert df["shipping_cost"].isna().all()
+    assert df["net_revenue"].isna().all()
+    assert result.net_revenue_source is NetRevenueSource.UNAVAILABLE
     assert isinstance(result.quality_report, QualityReport)
     assert result.quality_report.has_issues is False
+
+
+def test_normalize_amazon_realistic_33col_tsv_and_br_decimals() -> None:
+    from analisador.core.enums import NetRevenueSource
+
+    headers = [
+        "amazon-order-id",
+        "merchant-order-id",
+        "purchase-date",
+        "last-updated-date",
+        "order-status",
+        "fulfillment-channel",
+        "sales-channel",
+        "order-channel",
+        "url",
+        "ship-service-level",
+        "product-name",
+        "sku",
+        "asin",
+        "item-status",
+        "quantity",
+        "currency",
+        "item-price",
+        "item-tax",
+        "shipping-price",
+        "shipping-tax",
+        "gift-wrap-price",
+        "gift-wrap-tax",
+        "item-promotion-discount",
+        "ship-promotion-discount",
+        "ship-city",
+        "ship-state",
+        "ship-postal-code",
+        "ship-country",
+        "promotion-ids",
+        "cpf",
+        "is-business-order",
+        "purchase-order-number",
+        "price-designation",
+    ]
+    rows = [
+        [
+            "701-1",
+            "",
+            "2025-03-01T17:25:00Z",
+            "2025-03-02T10:00:00Z",
+            "Shipped",
+            "AFN",
+            "Amazon.com.br",
+            "",
+            "",
+            "Expedited",
+            '"Pro" Monitor 24" Full HD, IPS; 144Hz',
+            "MON-24",
+            "B0A1",
+            "Shipped",
+            "2",
+            "BRL",
+            "1999.80",
+            "0.00",
+            "19.90",
+            "0.00",
+            "",
+            "",
+            "0.00",
+            "0.00",
+            "São Paulo",
+            "SP",
+            "01310-100",
+            "BR",
+            "",
+            "123.456.789-00",
+            "false",
+            "",
+            "",
+        ],
+        [
+            "701-2",
+            "",
+            "2025-03-02T14:20:00-03:00",
+            "2025-03-02T16:00:00-03:00",
+            "Cancelled",
+            "MFN",
+            "Amazon.com.br",
+            "",
+            "",
+            "Standard",
+            "Teclado RGB",
+            "TEC-01",
+            "B0A2",
+            "Cancelled",
+            "0",
+            "BRL",
+            "",
+            "0.00",
+            "",
+            "0.00",
+            "",
+            "",
+            "0.00",
+            "0.00",
+            "Curitiba",
+            "PR",
+            "80000-000",
+            "BR",
+            "",
+            "987.654.321-11",
+            "false",
+            "",
+            "",
+        ],
+        [
+            "701-3",
+            "",
+            "2025-03-03T09:10:00-03:00",
+            "2025-03-03T09:15:00-03:00",
+            "Unshipped",
+            "MFN",
+            "Amazon.com.br",
+            "",
+            "",
+            "Standard",
+            "Mouse Sem Fio",
+            "MOU-01",
+            "B0A3",
+            "Unshipped",
+            "1",
+            "BRL",
+            "199,90",
+            "0.00",
+            "0.00",
+            "0.00",
+            "",
+            "",
+            "0.00",
+            "0.00",
+            "Recife",
+            "PE",
+            "50000-000",
+            "BR",
+            "",
+            "111.222.333-44",
+            "false",
+            "",
+            "",
+        ],
+    ]
+    payload = (
+        "\n".join(["\t".join(headers), *("\t".join(r) for r in rows)]) + "\n"
+    ).encode()
+    raw_df = read_report(payload, "AllOrders_2025.txt")
+    validation = validate_report(raw_df, Marketplace.AMAZON)
+    result = normalize_report(raw_df, validation)
+    df = result.dataframe
+
+    assert len(raw_df.columns) == 33
+    assert "cpf" not in df.columns
+    assert "ship-postal-code" not in df.columns
+    assert len(df) == 2
+    assert result.quality_report.ignored_rows == 1
+    assert df["product_name"].iloc[0] == '"Pro" Monitor 24" Full HD, IPS; 144Hz'
+    assert df["gross_revenue"].tolist() == [199_980, 19_990]
+    assert result.net_revenue_source is NetRevenueSource.UNAVAILABLE
 
 
 def test_normalize_generic_derives_gross_revenue_and_synthetic_ids() -> None:
@@ -253,7 +423,7 @@ def test_normalize_rejects_unvalidated_empty_or_all_invalid_reports() -> None:
     raw_df = pd.DataFrame(
         {"data": ["2026-10-01"], "prod": ["Item"], "qtd": ["1"], "val": ["10,00"]}
     )
-    bad_val = validate_report(raw_df, Marketplace.SHOPEE)
+    bad_val = validate_report(raw_df, Marketplace.AMAZON)
     with pytest.raises(MissingRequiredColumnsError):
         normalize_report(raw_df, bad_val)
 
