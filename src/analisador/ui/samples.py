@@ -53,15 +53,15 @@ _SAMPLE_ASSETS: Final[tuple[SampleAsset, ...]] = (
         mime_type=_CSV_MIME,
     ),
     SampleAsset(
-        key="shopee",
-        title="Exemplo Shopee Experimental (.xlsx)",
+        key="amazon",
+        title="Exemplo Amazon Seller Central (.txt)",
         description=(
-            "Planilha sintética baseada nos cabeçalhos documentados do relatório "
-            "de pedidos da Shopee."
+            "Arquivo tabulado sintético no formato do Relatório de Todos os Pedidos "
+            "(ref. 200547170), com datas ISO-8601 e valores em decimal US."
         ),
-        filename="exemplo_shopee_experimental.xlsx",
-        format_key=Marketplace.SHOPEE.value,
-        mime_type=_XLSX_MIME,
+        filename="exemplo_amazon_pedidos.txt",
+        format_key=Marketplace.AMAZON.value,
+        mime_type="text/tab-separated-values",
     ),
 )
 

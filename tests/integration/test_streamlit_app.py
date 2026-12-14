@@ -342,3 +342,34 @@ def test_five_mandatory_error_scenarios_render_friendly_portuguese_guidance(
     assert len(at_norm.error) == 1
     assert "Nenhuma linha válida restou" in at_norm.error[0].value
     assert "Traceback" not in at_norm.error[0].value
+
+
+def test_amazon_sample_loads_and_generates_dashboard() -> None:
+    amazon_asset = next(
+        asset for asset in list_sample_assets() if asset.key == "amazon"
+    )
+    content = load_sample_bytes(amazon_asset)
+    raw_df, report = process_uploaded_file(
+        content,
+        amazon_asset.filename,
+        Marketplace.AMAZON.value,
+    )
+    assert report.can_generate_dashboard is True
+    assert report.status is ValidationStatus.RECOGNIZED
+
+    at = AppTest.from_function(_run_analyze_page, default_timeout=15).run()
+    at.session_state[STATE_SELECTED_FORMAT] = Marketplace.AMAZON.value
+    at.session_state[STATE_UPLOAD_SIGNATURE] = compute_file_signature(
+        amazon_asset.filename, content
+    )
+    at.session_state[STATE_FILE_NAME] = amazon_asset.filename
+    at.session_state[STATE_RAW_DF] = raw_df
+    at.session_state[STATE_VALIDATION_REPORT] = report
+    at.run()
+    at.button(key="btn_generate_dashboard").click().run()
+
+    assert not at.exception
+    assert at.session_state[STATE_DASHBOARD_ENABLED] is True
+    metrics = {metric.label: metric.value for metric in at.metric}
+    assert "Faturamento bruto" in metrics
+    assert metrics["Receita líquida"] == "Indisponível"

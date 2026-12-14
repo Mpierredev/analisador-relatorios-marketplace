@@ -200,8 +200,8 @@ def render_upload_controls() -> None:
         _handle_format_change(chosen)
 
     uploaded = st.file_uploader(
-        "Planilha de vendas (.csv ou .xlsx)",
-        type=["csv", "xlsx"],
+        "Planilha ou relatório de vendas (.csv, .tsv, .txt ou .xlsx)",
+        type=["csv", "tsv", "txt", "xlsx"],
         key="widget_report_file",
     )
     limit_text = f"{MAX_FILE_SIZE_MB} MB e {MAX_ROWS:,} linhas".replace(",", ".")

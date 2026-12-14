@@ -16,8 +16,8 @@ def _render_adapter_section(adapter: MarketplaceAdapter) -> None:
     st.subheader(f"{adapter.display_name} — {adapter.report_type} ({tier_label})")
     if adapter.support_tier is AdapterSupportTier.EXPERIMENTAL:
         st.info(
-            "Suporte experimental: aguardando exportação real de pedidos da "
-            "Shopee Brasil para calibração final."
+            "Suporte experimental: ainda pendente de calibração com "
+            "exportações reais da plataforma."
         )
     st.caption(
         f"Referência observada em {adapter.observed_at}. {adapter.compatibility_note}"
@@ -66,8 +66,9 @@ def render_supported_formats_page() -> None:
     """Render accepted marketplace adapters and generic schema requirements."""
     st.title("Formatos suportados")
     st.write(
-        "Os arquivos devem estar nos formatos `.csv` (UTF-8, UTF-8 com BOM ou Latin-1, "
-        "separados por vírgula, ponto e vírgula ou tabulação) ou `.xlsx`."
+        "Os arquivos devem estar nos formatos `.csv`, `.tsv` ou `.txt` "
+        "(UTF-8, UTF-8 com BOM ou Latin-1, separados por vírgula, ponto e vírgula "
+        "ou tabulação) ou `.xlsx`."
     )
     for adapter in list_adapters():
         _render_adapter_section(adapter)

@@ -72,7 +72,7 @@ def test_build_format_options_includes_adapters_and_generic() -> None:
     options = build_format_options()
     keys = [key for key, _ in options]
     assert Marketplace.MERCADO_LIVRE.value in keys
-    assert Marketplace.SHOPEE.value in keys
+    assert Marketplace.AMAZON.value in keys
     assert keys[-1] == Marketplace.GENERIC.value
 
 

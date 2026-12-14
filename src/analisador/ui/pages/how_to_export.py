@@ -16,15 +16,16 @@ _ML_STEPS = "\n".join(
         "frete definidos pela plataforma.",
     )
 )
-_SHOPEE_STEPS = "\n".join(
+_AMAZON_STEPS = "\n".join(
     (
-        "1. Acesse a **Central do Vendedor da Shopee** pelo navegador.",
-        "2. No menu lateral, vá em **Pedidos** → **Meus Pedidos**.",
-        "3. Escolha o período e clique em **Exportar** (`Order.all.*.xlsx`).",
-        "4. **Não use** relatórios financeiros (*Minha Renda* / *Income Released*) "
-        "para análise de produtos, pois eles não contêm itens, SKUs nem quantidades.",
-        "5. Como o suporte à Shopee ainda está em nível **Experimental**, caso sua "
-        "planilha tenha diferenças de colunas use **CSV / XLSX genérico**.",
+        "1. Acesse o **Amazon Seller Central Brasil** pelo navegador.",
+        "2. No menu lateral, vá em **Pedidos** → **Relatórios de pedidos** "
+        "(ou **Relatórios** → **Logística** → **Todos os pedidos**, ref. `200547170`).",
+        "3. Escolha o período desejado e baixe o arquivo tabulado (`.txt` ou `.tsv`).",
+        "4. Envie diretamente na aba **Analisar** escolhendo "
+        "**Amazon (Verificado)** — não é necessário converter para Excel.",
+        "   *Nota:* o Relatório de Todos os Pedidos não contém tarifas de comissão "
+        "nem custo de envio do vendedor, portanto a receita líquida fica indisponível.",
     )
 )
 _GENERIC_STEPS = "\n".join(
@@ -59,12 +60,12 @@ def render_how_to_export_page() -> None:
     st.title("Como exportar os relatórios")
     st.write(
         "Siga os passos abaixo na central do seu marketplace para baixar um arquivo "
-        "`.xlsx` ou `.csv` compatível."
+        "`.xlsx`, `.csv`, `.tsv` ou `.txt` compatível."
     )
     st.subheader("Mercado Livre (Relatório de vendas)")
     st.markdown(_ML_STEPS)
-    st.subheader("Shopee (Relatório de pedidos)")
-    st.markdown(_SHOPEE_STEPS)
+    st.subheader("Amazon (Relatório de todos os pedidos)")
+    st.markdown(_AMAZON_STEPS)
     st.subheader("Planilhas próprias (CSV / XLSX genérico)")
     st.markdown(_GENERIC_STEPS)
     st.divider()

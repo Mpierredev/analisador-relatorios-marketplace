@@ -111,33 +111,77 @@ def _build_generic_csv_sample(output_path: Path) -> None:
     pd.DataFrame(rows).to_csv(output_path, sep=";", index=False, encoding="utf-8")
 
 
-def _build_shopee_sample(output_path: Path) -> None:
-    statuses = ["Concluído"] * 6 + ["Cancelado", "Devolvido", "A enviar", "Enviado"]
-    base = datetime(2025, 1, 5, 11, 30)
-    rows = []
-    for idx in range(20):
-        name, sku, price = _CATALOG[idx % len(_CATALOG)]
-        qty = (idx % 3) + 1
-        status = statuses[idx % len(statuses)]
-        gross = round(price * qty, 2)
-        commission = 0.0 if status == "Cancelado" else round(gross * 0.14, 2)
-        rows.append(
-            {
-                "ID do pedido": f"2501{idx + 1000:04d}XYZ",
-                "Status do pedido": status,
-                "Hora de criação do pedido": (base + timedelta(days=idx * 2)).strftime(
-                    "%Y-%m-%d %H:%M"
-                ),
-                "Nome do Produto": name,
-                "Número de referência SKU": sku,
-                "Quantidade": qty,
-                "Preço acordado": _format_brl(price),
-                "Subtotal do produto": _format_brl(gross),
-                "Taxa de comissão": _format_brl(commission),
-                "Taxa de envio paga pelo comprador": _format_brl(14.50),
-            }
-        )
-    pd.DataFrame(rows).to_excel(output_path, index=False)
+_AMAZON_HEADERS = [
+    "amazon-order-id",
+    "purchase-date",
+    "last-updated-date",
+    "order-status",
+    "fulfillment-channel",
+    "sales-channel",
+    "product-name",
+    "sku",
+    "asin",
+    "item-status",
+    "quantity",
+    "currency",
+    "item-price",
+    "shipping-price",
+    "ship-city",
+    "ship-state",
+    "ship-country",
+]
+
+
+_AMAZON_STATUSES = [
+    "Shipped",
+    "Shipped",
+    "Shipped",
+    "Shipped",
+    "Shipped",
+    "Shipped",
+    "Cancelled",
+    "Unshipped",
+    "Pending",
+    "Shipped",
+]
+_AMAZON_CITIES = (("São Paulo", "SP"), ("Curitiba", "PR"), ("Belo Horizonte", "MG"))
+
+
+def _amazon_sample_row(idx: int, base: datetime) -> list[str]:
+    name, sku, price = _CATALOG[idx % len(_CATALOG)]
+    qty = (idx % 3) + 1
+    status = _AMAZON_STATUSES[idx % len(_AMAZON_STATUSES)]
+    purchased = base + timedelta(days=idx * 2, hours=idx % 9)
+    updated = purchased + timedelta(hours=6)
+    city, state = _AMAZON_CITIES[idx % len(_AMAZON_CITIES)]
+    shipping_price = "0.00" if status == "Cancelled" else "14.90"
+    return [
+        f"701-{1000000 + idx}-{2000000 + idx * 3}",
+        f"{purchased:%Y-%m-%dT%H:%M:%S}-03:00",
+        f"{updated:%Y-%m-%dT%H:%M:%S}-03:00",
+        status,
+        ("AFN", "MFN")[idx % 2],
+        "Amazon.com.br",
+        name,
+        sku,
+        f"B0FAKE{idx:04d}",
+        status,
+        str(qty),
+        "BRL",
+        f"{price * qty:.2f}",
+        shipping_price,
+        city,
+        state,
+        "BR",
+    ]
+
+
+def _build_amazon_sample(output_path: Path) -> None:
+    base = datetime(2025, 1, 4, 9, 15)
+    lines = ["\t".join(_AMAZON_HEADERS)]
+    for idx in range(25):
+        lines.append("\t".join(_amazon_sample_row(idx, base)))
+    output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -145,7 +189,7 @@ def main() -> None:
     SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
     _build_mercado_livre_sample(SAMPLES_DIR / "exemplo_mercado_livre.xlsx")
     _build_generic_csv_sample(SAMPLES_DIR / "exemplo_generico.csv")
-    _build_shopee_sample(SAMPLES_DIR / "exemplo_shopee_experimental.xlsx")
+    _build_amazon_sample(SAMPLES_DIR / "exemplo_amazon_pedidos.txt")
 
 
 if __name__ == "__main__":

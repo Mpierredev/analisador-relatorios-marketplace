@@ -92,10 +92,10 @@ def test_file_signature_and_pipeline_orchestration() -> None:
     assert len(raw_df) == 3
     assert report.can_generate_dashboard is True
 
-    shopee_report = revalidate_dataframe(raw_df, Marketplace.SHOPEE.value)
-    assert shopee_report.can_generate_dashboard is False
+    amazon_report = revalidate_dataframe(raw_df, Marketplace.AMAZON.value)
+    assert amazon_report.can_generate_dashboard is False
     with pytest.raises(MissingRequiredColumnsError):
-        generate_normalized_result(raw_df, shopee_report)
+        generate_normalized_result(raw_df, amazon_report)
 
     normalized = generate_normalized_result(raw_df, report)
     assert normalized.quality_report.valid_rows == 3
