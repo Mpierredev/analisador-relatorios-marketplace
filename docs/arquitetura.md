@@ -15,7 +15,7 @@ flowchart TD
     UI --> ANA["analytics/ (KPIs, séries, Pareto, diagnósticos, padrões)"]
     UI --> NORM["normalization/ (Datas, moeda, status, qualidade, dtypes)"]
     UI --> VAL["validation/ (Detecção, validação e sugestão manual)"]
-    UI --> ING["ingestion/ (Leitura CSV/XLSX em memória)"]
+    UI --> ING["ingestion/ (Leitura CSV/TSV/TXT/XLSX em memória)"]
     UI --> ADP["adapters/ (Definições declarativas de marketplaces)"]
 
     EXP --> ANA
@@ -46,7 +46,7 @@ flowchart TD
 |---|---|---|
 | **Núcleo** | `src/analisador/core/` | Constantes e limites operacionais (`config.py`), enums de domínio (`enums.py`), hierarquia tipada `ReportError` (`errors.py`), modelos imutáveis (`models.py`) e esquema canônico (`schema.py`). |
 | **Entrada** | `src/analisador/ingestion/` | Validação de tamanho/extensão, detecção de encoding (`UTF-8`, `UTF-8 BOM`, `UTF-16`, `cp1252`/`Latin-1`), separador (`,`, `;`, `\t`), busca de cabeçalho com pré-metadados (`HEADER_SCAN_MAX_ROWS = 30`) e listagem/leitura de abas `.xlsx`. |
-| **Adapters** | `src/analisador/adapters/` | Contrato imutável `MarketplaceAdapter`, normalização de cabeçalhos/status, registro (`registry.py`) e definições declarativas (`mercado_livre.py`, `shopee.py`). |
+| **Adapters** | `src/analisador/adapters/` | Contrato imutável `MarketplaceAdapter`, normalização de cabeçalhos/status, registro (`registry.py`) e definições declarativas (`mercado_livre.py`, `amazon.py`). |
 | **Validação** | `src/analisador/validation/` | Pontuação de similaridade contra adapters, diagnóstico de colunas ausentes/extras, inferência de tipo por amostra (`types.py`), sugestão automática de mapeamento (`suggestions.py`) e trava `ensure_can_generate_dashboard`. |
 | **Normalização** | `src/analisador/normalization/` | Parsers vetorizados de moeda BRL/US em centavos (`currency*.py`), datas BR/ISO/extenso (`dates.py`), quantidades/status/derivação de receita líquida (`fields.py`), relatório de qualidade com outliers IQR (`quality.py`) e compactação de tipos (`dtypes.py`). |
 | **Análises** | `src/analisador/analytics/` | Filtros de período/status e chave única de pedidos (`filters.py`), helpers vetorizados (`_grouping.py`), KPIs e distribuição de status (`kpis.py`), séries temporais (`timeseries.py`), ranking e Curva ABC (`products.py`), comparação entre períodos (`comparison.py`), raio-X financeiro e radar por produto (`diagnostics.py`) e padrões por dia/hora (`patterns.py`). |
@@ -59,7 +59,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    B["Bytes CSV / XLSX"] --> I["ingestion.read_report"]
+    B["Bytes CSV / TSV / TXT / XLSX"] --> I["ingestion.read_report"]
     I --> V["validation.validate_report"]
     V -- "can_generate_dashboard = False" --> M["Mapeamento manual + sugestão"]
     M --> V
@@ -75,7 +75,7 @@ flowchart LR
 
 ## 4. Esquema canônico e precisão financeira
 
-Após a etapa de normalização, qualquer planilha (Mercado Livre, Shopee ou genérica) é projetada nas **12 colunas canônicas** definidas em `CANONICAL_COLUMNS` (`core/schema.py`), descartando automaticamente colunas extras com dados pessoais (CPF, e-mail, comprador, endereço):
+Após a etapa de normalização, qualquer planilha (Mercado Livre, Amazon ou genérica) é projetada nas **12 colunas canônicas** definidas em `CANONICAL_COLUMNS` (`core/schema.py`), descartando automaticamente colunas extras com dados pessoais (CPF, e-mail, comprador, endereço):
 
 | Coluna | Tipo em memória | Obrigatoriedade | Observação |
 |---|---|---|---|

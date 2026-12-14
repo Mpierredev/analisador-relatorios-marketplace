@@ -1,6 +1,6 @@
 # Analisador de Relatórios de Marketplaces
 
-Aplicação web gratuita para validar, padronizar e analisar relatórios de vendas exportados do Mercado Livre, Shopee e planilhas CSV/XLSX genéricas, sem banco de dados e com processamento em memória.
+Aplicação web gratuita para validar, padronizar e analisar relatórios de vendas exportados do Mercado Livre, Amazon (Seller Central Brasil) e planilhas CSV/TSV/TXT/XLSX genéricas, sem banco de dados e com processamento em memória.
 
 [![Demo ao vivo](https://img.shields.io/badge/Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://dashboardmaker.streamlit.app/)
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
@@ -19,7 +19,7 @@ Construí esta ferramenta para automatizar a limpeza, validação e análise des
 
 ## O que o aplicativo faz
 
-- Lê arquivos `.csv` e `.xlsx` em memória, identificando encoding, delimitador, aba e linha de cabeçalho.
+- Lê arquivos `.csv`, `.tsv`, `.txt` (tabulado) e `.xlsx` em memória, identificando encoding, delimitador, aba e linha de cabeçalho.
 - Valida colunas obrigatórias contra formatos conhecidos e libera um mapeamento manual assistido para planilhas fora do padrão.
 - Padroniza datas para `America/Sao_Paulo`, converte valores monetários para centavos inteiros (`int64`) e gera diagnóstico de duplicidades, nulos, datas inválidas e *outliers*.
 - Calcula faturamento bruto, receita líquida (indicando quando é informada pela planilha ou derivada de taxas e frete), raio-X de taxas e envio, ticket médio, cancelamentos, padrões por dia da semana e hora, séries temporais, radar de produtos, ranking e Curva ABC em gráfico de Pareto.
@@ -54,8 +54,8 @@ Arquivos sintéticos de exemplo estão em [`samples/`](samples/) e podem ser rec
 | Formato | Chave | Suporte | Observação |
 |---|---|---|---|
 | Mercado Livre | `mercado_livre` | Verificado | Exportações de vendas em PT, ES e EN |
-| Shopee | `shopee` | Experimental | Baseado em cabeçalhos documentados da Central do Vendedor |
-| CSV / XLSX genérico | `generico` | Verificado | Mapeamento manual com sugestão por tipo e nome |
+| Amazon | `amazon` | Verificado | Relatório de todos os pedidos (ref. `200547170`, `.txt`/`.tsv`, `.csv` ou `.xlsx`) |
+| CSV / TSV / TXT / XLSX genérico | `generico` | Verificado | Mapeamento manual com sugestão por tipo e nome |
 
 - **Privacidade:** arquivos enviados nunca são gravados em disco, banco ou log; colunas extras de compradores (CPF, e-mail, endereço) são descartadas durante a normalização.
 - **Limites operacionais:** até `25 MB` e `200.000` linhas por planilha. No plano gratuito do Streamlit Community Cloud, o app hiberna após períodos sem acesso e acorda ao abrir o link.

@@ -97,5 +97,5 @@ pytest --cov
 
 - [ ] Nenhum dado real de cliente presente em fixtures, código ou documentação.
 - [ ] Nenhuma ramificação condicional por nome de marketplace fora de `src/analisador/adapters/`.
-- [ ] Todos os testes antigos (Mercado Livre, Shopee e modo genérico) continuam passando sem regressão na pontuação cruzada.
+- [ ] Todos os testes antigos (Mercado Livre, Amazon e modo genérico) continuam passando sem regressão na pontuação cruzada.
 - [ ] Arquivo do adapter abaixo de `300` linhas e tabela atualizada em [`docs/formatos-suportados.md`](formatos-suportados.md).
