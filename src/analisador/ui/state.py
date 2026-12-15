@@ -29,6 +29,7 @@ STATE_DASHBOARD_ENABLED: Final[str] = "analisador.dashboard_enabled"
 STATE_NORMALIZED_RESULT: Final[str] = "analisador.normalized_result"
 STATE_LAST_ERROR: Final[str] = "analisador.last_error"
 STATE_SESSION_NONCE: Final[str] = "analisador.session_nonce"
+STATE_DARK_MODE: Final[str] = "analisador.dark_mode"
 
 
 class WorkflowStage(StrEnum):
@@ -69,6 +70,7 @@ def init_session_state() -> None:
         STATE_DASHBOARD_ENABLED: False,
         STATE_NORMALIZED_RESULT: None,
         STATE_LAST_ERROR: None,
+        STATE_DARK_MODE: False,
     }
     for key, default_value in defaults.items():
         if key not in st.session_state:
@@ -129,6 +131,7 @@ def get_workflow_stage() -> WorkflowStage:
 
 __all__ = [
     "STATE_AVAILABLE_SHEETS",
+    "STATE_DARK_MODE",
     "STATE_DASHBOARD_ENABLED",
     "STATE_FILE_NAME",
     "STATE_LAST_ERROR",

@@ -40,6 +40,7 @@ from analisador.ui.state import (
     STATE_NORMALIZED_RESULT,
     build_dashboard_cache_key,
 )
+from analisador.ui.theme import apply_chart_theme
 
 
 def _active_comparison(bundle: DashboardBundle) -> PeriodComparison | None:
@@ -108,7 +109,9 @@ def _render_abc_section(bundle: DashboardBundle) -> None:
     if not bundle.abc_curve:
         st.info("Sem faturamento positivo suficiente para calcular a Curva ABC.")
         return
-    st.altair_chart(build_abc_chart(bundle.abc_curve[:20]), width="stretch")
+    st.altair_chart(
+        apply_chart_theme(build_abc_chart(bundle.abc_curve[:20])), width="stretch"
+    )
     abc_table = pd.DataFrame(
         [
             {
@@ -138,7 +141,10 @@ def _render_overview_tab(
     with col_ts:
         st.markdown("#### Evolução de vendas")
         if bundle.time_series:
-            st.altair_chart(build_timeseries_chart(bundle.time_series), width="stretch")
+            st.altair_chart(
+                apply_chart_theme(build_timeseries_chart(bundle.time_series)),
+                width="stretch",
+            )
         else:
             st.info(
                 "Sem vendas ativas para exibir na série temporal com os filtros atuais."
@@ -147,7 +153,8 @@ def _render_overview_tab(
         st.markdown("#### Distribuição de status")
         if bundle.status_distribution:
             st.altair_chart(
-                build_status_chart(bundle.status_distribution), width="stretch"
+                apply_chart_theme(build_status_chart(bundle.status_distribution)),
+                width="stretch",
             )
         else:
             st.info("Sem pedidos para distribuição de status no recorte atual.")
@@ -160,7 +167,9 @@ def _render_products_tab(
     st.markdown("#### Top produtos")
     if bundle.top_products:
         st.altair_chart(
-            build_top_products_chart(bundle.top_products, ranking_metric),
+            apply_chart_theme(
+                build_top_products_chart(bundle.top_products, ranking_metric)
+            ),
             width="stretch",
         )
     else:

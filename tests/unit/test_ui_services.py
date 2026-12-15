@@ -215,3 +215,34 @@ def test_resolve_samples_dir_fallback_to_cwd(
         asset for asset in samples_mod.list_sample_assets() if asset.key == "generico"
     )
     assert samples_mod.load_sample_bytes(generic_asset) == b"col_a;col_b\n1;2\n"
+
+
+def test_apply_chart_theme_and_dark_mode_state_persistence() -> None:
+    import altair as alt
+    import streamlit as st
+
+    from analisador.ui.state import (
+        STATE_DARK_MODE,
+        init_session_state,
+        reset_analysis_state,
+    )
+    from analisador.ui.theme import apply_chart_theme
+
+    base = (
+        alt.Chart(pd.DataFrame({"x": [1, 2], "y": [10, 20]}))
+        .mark_bar()
+        .encode(x="x:Q", y="y:Q")
+    )
+    light_spec = apply_chart_theme(base, dark_mode=False).to_dict()
+    assert "background" not in light_spec
+
+    dark_spec = apply_chart_theme(base, dark_mode=True).to_dict()
+    assert dark_spec["background"] == "#0B1220"
+    assert dark_spec["config"]["axis"]["labelColor"] == "#CBD5E1"
+    assert dark_spec["config"]["view"]["strokeOpacity"] == 0
+
+    init_session_state()
+    st.session_state[STATE_DARK_MODE] = True
+    reset_analysis_state()
+    assert st.session_state[STATE_DARK_MODE] is True
+    st.session_state[STATE_DARK_MODE] = False

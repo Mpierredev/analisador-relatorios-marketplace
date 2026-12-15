@@ -98,6 +98,11 @@ def test_app_entrypoint_and_static_pages_render_without_errors() -> None:
     assert len(app.title) >= 1
     assert app.title[0].value == "Analisar relatório de vendas"
     assert app.session_state[STATE_DASHBOARD_ENABLED] is False
+    assert len(app.sidebar.toggle) == 1
+    assert app.sidebar.toggle[0].label == "Modo escuro"
+    app.sidebar.toggle[0].set_value(True).run()
+    assert not app.exception
+    assert app.session_state["analisador.dark_mode"] is True
 
     for page_fn, expected_title in (
         (_run_supported_formats_page, "Formatos suportados"),

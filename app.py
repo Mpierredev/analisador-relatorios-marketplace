@@ -46,13 +46,18 @@ def _build_pages() -> list[Any]:
 
 
 def main() -> None:
-    """Configure Streamlit page metadata and multipage navigation."""
+    """Configure Streamlit page metadata, sidebar theme toggle, and navigation."""
     st.set_page_config(
         page_title="Analisador de Relatórios de Marketplaces",
         layout="wide",
         initial_sidebar_state="expanded",
     )
-    st.navigation(_build_pages()).run()
+    pages = _build_pages()
+    from analisador.ui.theme import render_sidebar_theme_controls
+
+    nav = st.navigation(pages)
+    render_sidebar_theme_controls()
+    nav.run()
 
 
 if __name__ == "__main__":

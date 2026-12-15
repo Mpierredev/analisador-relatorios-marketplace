@@ -18,6 +18,7 @@ from analisador.ui.formatting import (
     format_percent,
 )
 from analisador.ui.services import DashboardBundle
+from analisador.ui.theme import apply_chart_theme
 
 _HIGH_CANCELLATION_THRESHOLD = 0.25
 
@@ -57,13 +58,19 @@ def _render_timing_patterns(bundle: DashboardBundle) -> None:
     peak_day = max(bundle.weekday_sales, key=lambda row: row.gross_revenue)
     peak_hour = max(bundle.hourly_sales, key=lambda row: row.gross_revenue)
     with col_week:
-        st.altair_chart(build_weekday_chart(bundle.weekday_sales), width="stretch")
+        st.altair_chart(
+            apply_chart_theme(build_weekday_chart(bundle.weekday_sales)),
+            width="stretch",
+        )
         st.caption(
             f"Maior faturamento em {peak_day.weekday_label}: "
             f"{format_brl(peak_day.gross_revenue)} ({peak_day.order_count} pedidos)."
         )
     with col_hour:
-        st.altair_chart(build_hourly_chart(bundle.hourly_sales), width="stretch")
+        st.altair_chart(
+            apply_chart_theme(build_hourly_chart(bundle.hourly_sales)),
+            width="stretch",
+        )
         st.caption(
             f"Horário de pico às {peak_hour.hour_label}: "
             f"{format_brl(peak_hour.gross_revenue)} ({peak_hour.order_count} pedidos)."
@@ -78,7 +85,7 @@ def render_financial_and_timing_tab(
     st.markdown("#### Raio-X financeiro")
     _render_financial_kpis(bundle.financial, net_source)
     st.altair_chart(
-        build_financial_composition_chart(bundle.financial),
+        apply_chart_theme(build_financial_composition_chart(bundle.financial)),
         width="stretch",
     )
     _render_timing_patterns(bundle)
