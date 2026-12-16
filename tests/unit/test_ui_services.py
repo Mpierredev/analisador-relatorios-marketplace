@@ -238,7 +238,7 @@ def test_apply_chart_theme_and_dark_mode_state_persistence() -> None:
 
     dark_spec = apply_chart_theme(base, dark_mode=True).to_dict()
     assert dark_spec["background"] == "#0B1220"
-    assert dark_spec["config"]["axis"]["labelColor"] == "#CBD5E1"
+    assert dark_spec["config"]["axis"]["labelColor"] == "#F1F5F9"
     assert dark_spec["config"]["view"]["strokeOpacity"] == 0
 
     init_session_state()

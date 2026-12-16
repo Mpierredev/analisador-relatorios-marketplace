@@ -7,33 +7,17 @@ gatherUsageStats = false
 
 [theme]
 base = "light"
-showSidebarBorder = true
-baseRadius = "0.5rem"
-
-[theme.light]
 primaryColor = "#1D4ED8"
 backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#F1F5F9"
 textColor = "#0F172A"
 borderColor = "#CBD5E1"
+showSidebarBorder = true
+baseRadius = "0.5rem"
 
-[theme.light.sidebar]
+[theme.sidebar]
 backgroundColor = "#13263E"
 secondaryBackgroundColor = "#1E3A5F"
 textColor = "#F1F5F9"
 primaryColor = "#38BDF8"
 borderColor = "#243B55"
-
-[theme.dark]
-primaryColor = "#60A5FA"
-backgroundColor = "#0B1220"
-secondaryBackgroundColor = "#141F33"
-textColor = "#E2E8F0"
-borderColor = "#24344D"
-
-[theme.dark.sidebar]
-backgroundColor = "#081120"
-secondaryBackgroundColor = "#132238"
-textColor = "#E2E8F0"
-primaryColor = "#38BDF8"
-borderColor = "#1E2D45"

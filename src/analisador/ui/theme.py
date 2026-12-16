@@ -10,27 +10,27 @@ import streamlit as st
 from analisador.ui.state import STATE_DARK_MODE
 
 _LIGHT_SIDEBAR_CSS = """
+:root { color-scheme: light; }
+.stApp, [data-testid="stAppViewContainer"],
+[data-testid="stHeader"], [data-testid="stMain"] {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+}
 section[data-testid="stSidebar"] {
-    background-color: #13263E;
+    background-color: #13263E !important;
     border-right: 1px solid #243B55;
 }
-section[data-testid="stSidebar"] a,
-section[data-testid="stSidebar"] span,
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] p {
+section[data-testid="stSidebar"] :is(a, span, label, p) {
     color: #F1F5F9 !important;
 }
 section[data-testid="stSidebar"] a:hover {
     background-color: #1A3352 !important;
 }
-section[data-testid="stSidebar"] a[aria-current="page"],
-section[data-testid="stSidebar"] [aria-selected="true"] {
+section[data-testid="stSidebar"] :is(a[aria-current="page"], [aria-selected="true"]) {
     background-color: #1E3A5F !important;
     color: #FFFFFF !important;
 }
-section[data-testid="stSidebar"] hr {
-    border-color: #243B55;
-}
+section[data-testid="stSidebar"] hr { border-color: #243B55; }
 """
 
 _DARK_THEME_CSS = """
@@ -38,17 +38,23 @@ _DARK_THEME_CSS = """
 .stApp, [data-testid="stAppViewContainer"],
 [data-testid="stHeader"], [data-testid="stMain"] {
     background-color: #0B1220 !important;
-    color: #E2E8F0 !important;
+    color: #FFFFFF !important;
 }
-[data-testid="stMain"] :is(h1, h2, h3, h4, p, label, span, li) {
-    color: #E2E8F0;
+[data-testid="stMain"] :is(h1, h2, h3, h4, p, label, span, li, small) {
+    color: #FFFFFF !important;
+}
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] p,
+[data-testid="stFileUploaderDropzoneInstructions"] :is(div, span, small) {
+    color: #F1F5F9 !important;
+    opacity: 1 !important;
 }
 section[data-testid="stSidebar"] {
     background-color: #081120 !important;
     border-right: 1px solid #1E2D45;
 }
 section[data-testid="stSidebar"] :is(a, span, label, p) {
-    color: #E2E8F0 !important;
+    color: #FFFFFF !important;
 }
 section[data-testid="stSidebar"] a:hover {
     background-color: #102036 !important;
@@ -66,10 +72,11 @@ section[data-testid="stSidebar"] hr { border-color: #1E2D45; }
 [data-testid="stTextInput"] > div > div,
 [data-testid="stTextInput"] [data-baseweb="base-input"],
 .react-aria-Popover, [role="listbox"], [data-testid="stAlert"],
-[data-testid="stBaseButton-secondary"], [data-testid="stDownloadButton"] button {
+[data-testid="stBaseButton-secondary"], [data-testid="stDownloadButton"] button,
+[data-testid="stFileUploader"] button {
     background-color: #141F33 !important;
-    border-color: #263854 !important;
-    color: #E2E8F0 !important;
+    border-color: #334B6E !important;
+    color: #FFFFFF !important;
 }
 [data-testid="stMultiSelectTagsContainer"],
 [data-testid="stMultiSelect"] span[role="group"],
@@ -77,13 +84,13 @@ section[data-testid="stSidebar"] hr { border-color: #1E2D45; }
 [data-testid="stDateInputField"] :is(div, span),
 [data-testid="stMain"] :is(input, textarea) {
     background-color: transparent !important;
-    color: #E2E8F0 !important;
-    -webkit-text-fill-color: #E2E8F0 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
     caret-color: #60A5FA !important;
 }
 [data-testid="stMain"] :is(input, textarea)::placeholder {
-    color: #94A3B8 !important;
-    -webkit-text-fill-color: #94A3B8 !important;
+    color: #CBD5E1 !important;
+    -webkit-text-fill-color: #CBD5E1 !important;
 }
 [data-testid="stMultiSelect"] [data-tag] {
     background-color: #1D4ED8 !important;
@@ -97,25 +104,27 @@ section[data-testid="stSidebar"] hr { border-color: #1E2D45; }
 }
 [role="option"] {
     background-color: #141F33 !important;
-    color: #E2E8F0 !important;
+    color: #FFFFFF !important;
 }
 [role="option"]:is(:hover, [data-focused="true"], [aria-selected="true"]) {
     background-color: #1E2D45 !important;
 }
 [data-testid="stSelectbox"] svg, [data-testid="stMultiSelect"] svg,
 [data-testid="stDateInput"] svg, [data-testid="stTooltipIcon"] svg,
-[data-testid="stExpander"] summary svg {
-    fill: #CBD5E1 !important;
-    color: #CBD5E1 !important;
+[data-testid="stExpander"] summary svg, [data-testid="stFileUploader"] svg {
+    fill: #F1F5F9 !important;
+    color: #F1F5F9 !important;
 }
-button[data-baseweb="tab"] { color: #94A3B8 !important; }
-button[data-baseweb="tab"][aria-selected="true"] {
+button[data-baseweb="tab"], button[data-baseweb="tab"] p {
+    color: #E2E8F0 !important;
+}
+button[data-baseweb="tab"][aria-selected="true"],
+button[data-baseweb="tab"][aria-selected="true"] p {
     color: #60A5FA !important;
     border-bottom-color: #60A5FA !important;
 }
-[data-testid="stMetricLabel"] p { color: #CBD5E1 !important; }
-[data-testid="stMetricValue"] { color: #F8FAFC !important; }
-[data-testid="stCaptionContainer"] p { color: #94A3B8 !important; }
+[data-testid="stMetricLabel"] p { color: #F1F5F9 !important; opacity: 1 !important; }
+[data-testid="stMetricValue"] { color: #FFFFFF !important; }
 [data-testid="stDataFrame"] {
     filter: invert(0.91) hue-rotate(180deg);
     border-radius: 0.5rem;
@@ -151,15 +160,15 @@ def apply_chart_theme[TChart: (alt.Chart, alt.LayerChart)](
     styled = (
         chart.properties(background="#0B1220")
         .configure_axis(
-            labelColor="#CBD5E1",
-            titleColor="#E2E8F0",
+            labelColor="#F1F5F9",
+            titleColor="#FFFFFF",
             gridColor="#1E293B",
             domainColor="#334155",
             tickColor="#334155",
         )
         .configure_legend(
-            labelColor="#CBD5E1",
-            titleColor="#E2E8F0",
+            labelColor="#F1F5F9",
+            titleColor="#FFFFFF",
         )
         .configure_view(strokeOpacity=0)
     )
