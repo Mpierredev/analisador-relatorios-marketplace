@@ -5,9 +5,7 @@ Todas as mudanças relevantes deste projeto serão registradas neste arquivo.
 O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não publicado]
-
-> Consolidado e pronto para lançamento da versão `1.0.0`.
+## [1.0.0] - 2026-12-20
 
 ### Adicionado
 
@@ -17,8 +15,8 @@ e este projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/
 - **Biblioteca analítica (`src/analisador/analytics/`):** KPIs gerais e filtrados, comparação com período anterior equivalente, distribuição de status, séries temporais (diária, semanal e mensal), ranking de produtos, Curva ABC, **raio-X financeiro** (`diagnostics.py`), **radar de margem e cancelamento por produto** e **padrões por dia da semana e hora** (`patterns.py`).
 - **Exportação em memória (`src/analisador/export/`):** CSV canônico com BOM opcional e workbook Excel formatado com seis abas (`Resumo KPIs`, `Série Temporal`, `Top Produtos`, `Curva ABC`, `Status e Qualidade` e `Diagnóstico Financeiro`).
 - **Interface multipágina Streamlit (`app.py`, `src/analisador/ui/`):** páginas `Analisar`, `Formatos suportados`, `Como exportar` e `Sobre`; barra lateral em tom frio (`#13263E` no modo claro / `#081120` no modo escuro) com alternador **Modo escuro** integrado (`src/analisador/ui/theme.py`); painel organizado em quatro abas (`Visão geral`, `Financeiro e horários`, `Produtos e Curva ABC`, `Qualidade e exportação`); gráfico de Pareto em eixo duplo (corte de 80%); e amostras sintéticas em um clique em `samples/` (`exemplo_mercado_livre.xlsx`, `exemplo_amazon_pedidos.txt` e `exemplo_generico.csv`).
-- **Deploy, desempenho e qualidade:** publicação no Streamlit Community Cloud (`https://dashboardmaker.streamlit.app/`) com `requirements.txt` fixado e `runtime.txt` (`python-3.12`), script de benchmark sintético até 200.000 linhas (`scripts/benchmark_desempenho.py`), checklist de cinco cenários de erro (`docs/checklist-cenarios-erro.md`), regressão de privacidade/logs (`tests/unit/test_privacy_and_logs.py`), `pre-commit` e CI no GitHub Actions.
-- **Documentação:** `README.md` direto com captura atualizada (`docs/assets/dashboard.png`), `docs/arquitetura.md`, `docs/formatos-suportados.md`, `docs/como-adicionar-adapter.md` e `CONTRIBUTING.md`.
+- **Deploy, desempenho e qualidade:** publicação no Streamlit Community Cloud (`https://dashboardmaker.streamlit.app/`) com `requirements.txt` fixado e `runtime.txt` (`python-3.12`), script de benchmark sintético até 200.000 linhas (`scripts/benchmark_desempenho.py`), regressão de privacidade/logs (`tests/unit/test_privacy_and_logs.py`), `pre-commit` e CI no GitHub Actions.
+- **Documentação:** `README.md` direto com captura atualizada (`docs/assets/dashboard.png`), `docs/arquitetura.md` e `docs/formatos-suportados.md`.
 
 ### Alterado
 

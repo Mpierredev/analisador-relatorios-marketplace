@@ -64,7 +64,4 @@ Arquivos sintéticos de exemplo estão em [`samples/`](samples/) e podem ser rec
 
 - [Arquitetura e esquema canônico](docs/arquitetura.md)
 - [Formatos suportados e aliases](docs/formatos-suportados.md)
-- [Como adicionar um adapter](docs/como-adicionar-adapter.md)
-- [Checklist de cenários de erro](docs/checklist-cenarios-erro.md)
-- [Como contribuir](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md) · [Licença MIT](LICENSE)

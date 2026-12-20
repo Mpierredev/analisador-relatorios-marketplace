@@ -36,7 +36,6 @@ flowchart TD
 3. `analytics/` consome exclusivamente `core/` e não conhece adapters ou nomes de marketplace.
 4. `export/` depende apenas de `core/` e `analytics/`.
 5. Toda regra específica de layout de plataforma vive isolada como dado declarativo em `adapters/`.
-6. Todos os módulos em `src/analisador/`, `app.py` e `scripts/` mantêm no máximo `300` linhas, com funções de até `30` linhas, aninhamento até `3` níveis e complexidade ciclomática `<= 10`.
 
 ---
 
