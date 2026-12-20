@@ -9,7 +9,7 @@ Aplicação web gratuita para validar, padronizar e analisar relatórios de vend
 
 **Demo ao vivo:** [dashboardmaker.streamlit.app](https://dashboardmaker.streamlit.app/) (contém três planilhas sintéticas carregáveis em um clique para testar sem enviar arquivos próprios).
 
-![Painel de vendas do Analisador de Relatórios de Marketplaces](docs/assets/dashboard.png)
+![Demonstração do Analisador de Relatórios de Marketplaces](docs/assets/demo.gif)
 
 ## Por que este projeto existe
 

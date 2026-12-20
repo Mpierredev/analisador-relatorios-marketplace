@@ -4,6 +4,7 @@ repos:
     hooks:
       - id: check-added-large-files
         args: ["--maxkb=500"]
+        exclude: ^docs/assets/demo\.gif$
       - id: check-yaml
       - id: check-toml
       - id: check-merge-conflict
